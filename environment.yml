@@ -1,0 +1,34 @@
+name: dgnn
+channels:
+  - pytorch
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  # Scientific stack
+  - numpy=1.26.*
+  - pandas=2.2.*
+  - scipy=1.13.*
+  - statsmodels=0.14.*
+  - scikit-learn=1.4.*
+  - matplotlib=3.8.*
+  - networkx=3.2.*
+  # PyTorch CPU — switch to pytorch-cuda=12.1 + nvidia channel for GPU later
+  - pytorch=2.3.*
+  - cpuonly
+  # Notebooks
+  - jupyterlab=4.*
+  - ipykernel
+  - ipywidgets
+  # Dev tooling
+  - pytest=8.*
+  - pytest-cov
+  - ruff
+  - pre-commit
+  - tqdm
+  - pyyaml
+  - pip:
+      - torch-geometric==2.5.3
+      - yfinance>=0.2.40
+      - wandb>=0.17
+      - -e .
