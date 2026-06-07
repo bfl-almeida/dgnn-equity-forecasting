@@ -103,7 +103,7 @@ class TrainingConfig:
     learning_rate: float = 1e-3
     weight_decay: float = 1e-5
     grad_clip_norm: float = 1.0
-    loss: Literal["mse", "ic_weighted"] = "mse"
+    loss: Literal["mse", "ic_weighted"] = "ic_weighted"
 
     # Walk-forward splits
     train_window_days: int = 252 * 3   # ~3 years
