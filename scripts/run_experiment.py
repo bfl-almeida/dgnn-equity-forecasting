@@ -52,6 +52,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--use-wandb", action="store_true")
     p.add_argument("--run-name", type=str, default=None)
+    p.add_argument("--loss", choices=["mse", "ic_weighted"], default=None)
     return p.parse_args()
 
 
@@ -65,6 +66,8 @@ def main() -> None:
         cfg.training.batch_size = args.batch_size
     if args.seed is not None:
         cfg.training.seed = args.seed
+    if args.loss is not None:
+        cfg.training.loss = args.loss
     cfg.logging.use_wandb = args.use_wandb
 
     torch.manual_seed(cfg.training.seed)
