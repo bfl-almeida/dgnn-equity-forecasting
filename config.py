@@ -4,9 +4,9 @@ A single source of truth for hyperparameters. Using dataclasses keeps the config
 serializable (asdict) and IDE-friendly while remaining trivial to override from a
 script or YAML.
 """
-import datetime as _dt
 from __future__ import annotations
 
+import datetime as _dt
 from dataclasses import dataclass, field
 from typing import Literal
 
