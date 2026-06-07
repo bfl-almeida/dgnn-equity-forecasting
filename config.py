@@ -114,7 +114,7 @@ class TrainingConfig:
 
     early_stopping_patience: int = 5
     seed: int = 42
-    device: str = "cuda"               # falls back to "cpu" at runtime if unavailable
+    device: str = "cpu"               # "cuda" if available, else "cpu"
 
 
 # ---------------------------------------------------------------------------

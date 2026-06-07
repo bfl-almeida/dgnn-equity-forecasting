@@ -11,16 +11,19 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 import torch
+import json
 from torch.utils.data import DataLoader
 
 # Make the project importable when run as a script.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from experiment_meta import save_run_metadata
 from config import default_config
 from data import load_ohlcv, build_node_features, GraphSnapshotDataset
 from data.dataset import collate_snapshots
@@ -72,6 +75,11 @@ def main() -> None:
 
     torch.manual_seed(cfg.training.seed)
     np.random.seed(cfg.training.seed)
+
+    # Save run metadata BEFORE training starts so even crashed runs leave a trail.
+    run_dir = f"./checkpoints/{cfg.logging.run_id}"
+    save_run_metadata(cfg, run_dir)
+    logger.info("Run metadata saved to %s/meta.json", run_dir)
 
     # ------------------------------------------------------------------
     # Data
@@ -170,6 +178,20 @@ def main() -> None:
     test_metrics = trainer.evaluate(test_loader)
     logger.info("Test metrics — IC %.4f  ICIR %.3f  Sharpe %.3f",
                 test_metrics["ic"], test_metrics["icir"], test_metrics["sharpe"])
+    # Persist results next to the checkpoint
+    results_dir = f"./results/{cfg.logging.run_id}"
+    os.makedirs(results_dir, exist_ok=True)
+    results_path = os.path.join(results_dir, "single_run.json")
+    with open(results_path, "w") as f:
+        json.dump({
+            "run_id": cfg.logging.run_id,
+            "edge_builder": cfg.graph.builder,
+            "seed": cfg.training.seed,
+            "best_val_ic": fit_out["best_val_ic"],
+            "test_metrics": test_metrics,
+            "history": fit_out["history"],
+        }, f, indent=2, default=str)
+    logger.info("Results saved to %s", results_path)
 
 
 if __name__ == "__main__":

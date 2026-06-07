@@ -32,6 +32,7 @@ from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from experiment_meta import save_run_metadata
 from config import default_config
 from data import load_ohlcv, build_node_features, GraphSnapshotDataset
 from data.dataset import collate_snapshots
@@ -125,6 +126,15 @@ def main() -> None:
     cfg = default_config()
     if args.epochs is not None:
         cfg.training.epochs = args.epochs
+    
+    # Save metadata for the whole benchmark (all 3 strategies, all seeds)
+    run_dir = f"./checkpoints/{cfg.logging.run_id}"
+    save_run_metadata(cfg, run_dir, extra={
+        "script": "benchmark_edges.py",
+        "strategies": list(EDGE_STRATEGIES),
+        "seeds": args.seeds,
+    })
+    logger.info("Run metadata saved to %s/meta.json", run_dir)
 
     # Load data ONCE — same for all strategies. This is critical for a fair benchmark.
     ohlcv, _dates, _tickers = load_ohlcv(
