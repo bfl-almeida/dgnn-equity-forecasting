@@ -49,7 +49,7 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
     p.add_argument("--epochs", type=int, default=None)
     p.add_argument("--seeds", type=int, nargs="+", default=[42])
-    p.add_argument("--output", type=str, default="./results/edge_benchmark.csv")
+    p.add_argument("--output", type=str, default=None, help="Output CSV path. Defaults to ./results/<run_id>/edge_benchmark.csv")
     return p.parse_args()
 
 
@@ -174,12 +174,13 @@ def main() -> None:
         test_sharpe = float(np.nanmean([r["test_sharpe"] for r in rs]))
         print(f"{s:<14} | {val_ic:>8.4f} | {test_ic:>8.4f} | {test_icir:>9.3f} | {test_sharpe:>11.3f}")
 
-    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
-    with open(args.output, "w", newline="") as f:
+    output_path = args.output or f"./results/{cfg.logging.run_id}/edge_benchmark.csv"
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    with open(output_path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
-    logger.info("Wrote per-seed results to %s", args.output)
+    logger.info("Wrote per-seed results to %s", output_path)
 
 
 if __name__ == "__main__":

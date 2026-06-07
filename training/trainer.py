@@ -168,8 +168,12 @@ class Trainer:
         if self._wandb is not None:
             self._wandb.finish()
 
-        os.makedirs(self.log_cfg.checkpoint_dir, exist_ok=True)
-        ckpt_path = os.path.join(self.log_cfg.checkpoint_dir, f"{run_name}.pt")
+        ckpt_path = os.path.join(
+                                self.log_cfg.checkpoint_dir,
+                                self.log_cfg.run_id,
+                                f"{run_name}.pt",
+                                )
+        os.makedirs(os.path.dirname(ckpt_path), exist_ok=True)
         torch.save({"model_state": self.model.state_dict(), "history": history}, ckpt_path)
         logger.info("Saved best checkpoint to %s", ckpt_path)
 

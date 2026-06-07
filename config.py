@@ -4,6 +4,7 @@ A single source of truth for hyperparameters. Using dataclasses keeps the config
 serializable (asdict) and IDE-friendly while remaining trivial to override from a
 script or YAML.
 """
+import datetime as _dt
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -126,6 +127,7 @@ class LoggingConfig:
     wandb_entity: str | None = None
     log_every_n_steps: int = 50
     checkpoint_dir: str = "./checkpoints"
+    run_id: str = field(default_factory=lambda: _dt.datetime.now().strftime("%Y%m%d_%H%M%S"))
 
 
 # ---------------------------------------------------------------------------
