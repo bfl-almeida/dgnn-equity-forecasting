@@ -28,6 +28,7 @@ import torch.nn.functional as F
 
 try:
     from torch_geometric.nn import GATv2Conv
+    from torch_geometric.utils import add_self_loops
 except ImportError as exc:  # pragma: no cover
     raise ImportError(
         "torch_geometric is required. Install via "
@@ -105,7 +106,7 @@ class _GATv2Stack(nn.Module):
                 concat=True,
                 dropout=dropout,
                 edge_dim=1,           # we pass scalar edge weights as edge_attr
-                add_self_loops=True,
+                add_self_loops=False,
             )
         )
         self.norms.append(nn.LayerNorm(hidden_dim))
@@ -119,7 +120,7 @@ class _GATv2Stack(nn.Module):
                     concat=True,
                     dropout=dropout,
                     edge_dim=1,
-                    add_self_loops=True,
+                    add_self_loops=False,
                 )
             )
             self.norms.append(nn.LayerNorm(hidden_dim))
@@ -244,6 +245,15 @@ class DynamicGraphForecaster(nn.Module):
             if self.learnable_adj is not None:
                 base = x_seq[b, -1]                              # (N, F)
                 edge_index, edge_weight = self.learnable_adj(base)
+
+            # NEW: pre-add self-loops once per batch item. Matches the original
+            # GATv2Conv(add_self_loops=True, fill_value="mean") default semantics.
+            edge_index, edge_weight = add_self_loops(
+                edge_index,
+                edge_attr=edge_weight,
+                fill_value="mean",
+                num_nodes=self.num_nodes,
+            )
 
             h_seq = self._gnn_per_timestep(
                 x_seq[b],         # (T_w, N, F)
